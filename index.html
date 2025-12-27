@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reactivity Series Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .test-tube-fluid {
+            transition: all 0.7s ease;
+        }
+
+        .metal-drop {
+            animation: drop 1s ease-in forwards;
+        }
+
+        @keyframes drop {
+            0% { transform: translateY(-50px); opacity: 1; }
+            100% { transform: translateY(60px); opacity: 0; }
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .transition-all {
+            transition: all 0.3s ease;
+        }
+
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto space-y-8">
+        
+        <!-- HEADER -->
+        <header class="bg-indigo-700 rounded-3xl p-8 md:p-12 text-white shadow-2xl overflow-hidden relative">
+            <div class="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full -mr-48 -mt-48 blur-3xl"></div>
+            <div class="relative z-10">
+                <div class="max-w-2xl">
+                    <h1 class="text-4xl md:text-6xl font-black tracking-tight mb-4">Reactivity Series</h1>
+                    <p class="text-xl text-indigo-100 mb-8">Comprehensive study of metal reactivity, oxygen reactions, and extraction methods.</p>
+                    <div class="flex flex-wrap gap-4">
+                        <span class="bg-white/20 px-4 py-2 rounded-full text-sm font-bold backdrop-blur-md">Oxidation</span>
+                        <span class="bg-white/20 px-4 py-2 rounded-full text-sm font-bold backdrop-blur-md">Reduction</span>
+                        <span class="bg-white/20 px-4 py-2 rounded-full text-sm font-bold backdrop-blur-md">Metal Oxide</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="grid lg:grid-cols-12 gap-8">
+            
+            <!-- SIDEBAR: ELEMENT LEAGUE -->
+            <aside class="lg:col-span-4 space-y-6">
+                <div class="bg-white rounded-3xl p-6 shadow-xl border border-slate-200">
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-indigo-600"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+                        The Element League
+                    </h3>
+                    <div id="series-list" class="space-y-2">
+                        <!-- Populated by JS -->
+                    </div>
+                    <div class="mt-8 p-4 bg-indigo-50 rounded-2xl border border-indigo-100">
+                        <h4 class="font-bold text-indigo-800 text-sm mb-2">Memory Device</h4>
+                        <p class="text-xs italic text-indigo-700">"Please Send Charlie’s Moose And Zebra In Lead Cage Securely Guarded Period"</p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- MAIN CONTENT -->
+            <main class="lg:col-span-8 space-y-8">
+                
+                <!-- INVESTIGATION TASK (Renamed) -->
+                <section class="bg-white rounded-3xl p-8 shadow-xl border border-slate-200">
+                    <div class="flex items-center justify-between mb-8">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-800">Investigating Reactivity of Metals</h2>
+                            <p class="text-slate-500 text-sm">Investigate metal displacement reactions.</p>
+                        </div>
+                        <button onclick="resetLab()" class="text-slate-400 hover:text-indigo-600 transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Virtual Lab Tubes -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-slate-50 rounded-2xl p-6 border border-slate-100 flex flex-col items-center">
+                            <div class="relative w-16 h-24 border-b-4 border-x-4 border-slate-300 rounded-b-2xl mb-4 overflow-hidden">
+                                <div id="drop-Al-Zn" class="absolute top-0 left-1/2 -translate-x-1/2 w-3 h-3 bg-slate-400 rounded hidden"></div>
+                                <div id="fluid-Al-Zn" class="test-tube-fluid absolute bottom-0 w-full h-1/2 bg-blue-100"></div>
+                            </div>
+                            <div class="text-center mb-4">
+                                <p class="font-bold text-sm">Aluminium</p>
+                                <p class="text-[10px] text-slate-400 uppercase">in Zinc Sulphate</p>
+                            </div>
+                            <button id="btn-Al-Zn" onclick="runTest('Al-Zn', true)" class="w-full py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">Run Experiment</button>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-2xl p-6 border border-slate-100 flex flex-col items-center">
+                            <div class="relative w-16 h-24 border-b-4 border-x-4 border-slate-300 rounded-b-2xl mb-4 overflow-hidden">
+                                <div id="drop-Zn-Cu" class="absolute top-0 left-1/2 -translate-x-1/2 w-3 h-3 bg-slate-400 rounded hidden"></div>
+                                <div id="fluid-Zn-Cu" class="test-tube-fluid absolute bottom-0 w-full h-1/2 bg-blue-100"></div>
+                            </div>
+                            <div class="text-center mb-4">
+                                <p class="font-bold text-sm">Zinc</p>
+                                <p class="text-[10px] text-slate-400 uppercase">in Copper Sulphate</p>
+                            </div>
+                            <button id="btn-Zn-Cu" onclick="runTest('Zn-Cu', true)" class="w-full py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">Run Experiment</button>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-2xl p-6 border border-slate-100 flex flex-col items-center">
+                            <div class="relative w-16 h-24 border-b-4 border-x-4 border-slate-300 rounded-b-2xl mb-4 overflow-hidden">
+                                <div id="drop-Cu-Zn" class="absolute top-0 left-1/2 -translate-x-1/2 w-3 h-3 bg-slate-400 rounded hidden"></div>
+                                <div id="fluid-Cu-Zn" class="test-tube-fluid absolute bottom-0 w-full h-1/2 bg-blue-100"></div>
+                            </div>
+                            <div class="text-center mb-4">
+                                <p class="font-bold text-sm">Copper</p>
+                                <p class="text-[10px] text-slate-400 uppercase">in Zinc Sulphate</p>
+                            </div>
+                            <button id="btn-Cu-Zn" onclick="runTest('Cu-Zn', false)" class="w-full py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">Run Experiment</button>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="space-y-4">
+                            <h4 class="font-bold text-sm uppercase tracking-widest text-slate-400">Conclusion: Reactivity Order</h4>
+                            <div id="reorder-container" class="bg-slate-900 rounded-2xl p-6 text-white space-y-3">
+                                <!-- Populated by JS -->
+                            </div>
+                            <div id="order-feedback" class="text-center text-xs font-bold h-4"></div>
+                        </div>
+                        <div class="space-y-4">
+                            <h4 class="font-bold text-sm uppercase tracking-widest text-slate-400">Analysis: Variables</h4>
+                            <div class="space-y-3">
+                                <div class="bg-indigo-50/50 p-3 rounded-xl border border-indigo-100">
+                                    <span class="text-[10px] font-black text-indigo-400 block uppercase tracking-tighter">Independent</span>
+                                    <span class="text-sm font-medium">Type of metal added</span>
+                                </div>
+                                <div class="bg-indigo-50/50 p-3 rounded-xl border border-indigo-100">
+                                    <span class="text-[10px] font-black text-indigo-400 block uppercase tracking-tighter">Dependent</span>
+                                    <span class="text-sm font-medium">Reaction observation (tick/cross)</span>
+                                </div>
+                                <div class="bg-indigo-50/50 p-3 rounded-xl border border-indigo-100">
+                                    <span class="text-[10px] font-black text-indigo-400 block uppercase tracking-tighter">Control</span>
+                                    <span class="text-sm font-medium">1g mass, 20cm³ solution</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- OXIDATION AND REDUCTION (Interactive coefficients) -->
+                <section class="bg-white rounded-3xl p-8 shadow-xl border border-slate-200">
+                    <h2 class="text-2xl font-bold text-slate-800 mb-8">Oxidation and Reduction</h2>
+                    <div class="grid md:grid-cols-2 gap-8 mb-8">
+                        <div class="bg-orange-50 border border-orange-100 rounded-2xl p-6">
+                            <h4 class="font-bold text-orange-700 flex items-center gap-2 mb-4">Oxidation</h4>
+                            <p class="text-sm text-orange-800 mb-4">The process where a substance <strong>gains oxygen</strong>.</p>
+                            <code class="block bg-white p-3 rounded-xl border border-orange-200 text-orange-900 font-mono text-sm">Metal + Oxygen → Metal Oxide</code>
+                        </div>
+                        <div class="bg-blue-50 border border-blue-100 rounded-2xl p-6">
+                            <h4 class="font-bold text-blue-700 flex items-center gap-2 mb-4">Reduction</h4>
+                            <p class="text-sm text-blue-800 mb-4">The process where a substance <strong>loses oxygen</strong>.</p>
+                            <div class="text-xs text-blue-600 bg-white/50 p-3 rounded-xl italic">Example: Extraction of Iron from Ore.</div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 font-bold uppercase tracking-widest mb-4">Balance the oxidation equations:</p>
+                    <div id="equation-list" class="space-y-4">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- PROGRESS CHECK TASK (Automarked) -->
+                <section class="bg-white rounded-3xl p-8 shadow-xl border border-slate-200">
+                    <div class="flex items-center gap-3 mb-6 border-b border-slate-100 pb-4">
+                        <div class="bg-emerald-600 p-2 rounded-lg text-white">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-800">Progress Check</h2>
+                    </div>
+
+                    <div class="space-y-6">
+                        <!-- Q1 -->
+                        <div class="space-y-2">
+                            <label class="text-sm font-bold text-slate-600 block">1. Why can aluminium not be extracted using carbon?</label>
+                            <div class="relative">
+                                <input type="text" id="prog-q1" class="w-full p-3 rounded-xl border-2 border-slate-100 focus:border-indigo-500 outline-none text-sm" placeholder="Enter reason...">
+                                <div id="mark-q1" class="absolute right-3 top-3 hidden"></div>
+                            </div>
+                        </div>
+                        <!-- Q2 -->
+                        <div class="space-y-2">
+                            <label class="text-sm font-bold text-slate-600 block">2. Why was gold one of the earliest metals to be discovered?</label>
+                            <div class="relative">
+                                <input type="text" id="prog-q2" class="w-full p-3 rounded-xl border-2 border-slate-100 focus:border-indigo-500 outline-none text-sm" placeholder="Enter reason...">
+                                <div id="mark-q2" class="absolute right-3 top-3 hidden"></div>
+                            </div>
+                        </div>
+                        <!-- Q3 -->
+                        <div class="space-y-2">
+                            <label class="text-sm font-bold text-slate-600 block">3. By what method is sodium extracted?</label>
+                            <div class="relative">
+                                <input type="text" id="prog-q3" class="w-full p-3 rounded-xl border-2 border-slate-100 focus:border-indigo-500 outline-none text-sm" placeholder="Extraction method...">
+                                <div id="mark-q3" class="absolute right-3 top-3 hidden"></div>
+                            </div>
+                        </div>
+                        <!-- Q4 -->
+                        <div class="space-y-2">
+                            <label class="text-sm font-bold text-slate-600 block">4. Arrange these metals in ASCENDING order: Al, Cu, Mg, Zn</label>
+                            <div class="relative">
+                                <input type="text" id="prog-q4" class="w-full p-3 rounded-xl border-2 border-slate-100 focus:border-indigo-500 outline-none text-sm font-mono" placeholder="Cu, Zn, Al, Mg">
+                                <div id="mark-q4" class="absolute right-3 top-3 hidden"></div>
+                            </div>
+                        </div>
+                        <!-- Q5 -->
+                        <div class="space-y-2">
+                            <label class="text-sm font-bold text-slate-600 block">5. What is reduction in terms of oxygen gain or loss?</label>
+                            <div class="relative">
+                                <input type="text" id="prog-q5" class="w-full p-3 rounded-xl border-2 border-slate-100 focus:border-indigo-500 outline-none text-sm" placeholder="Gain or loss?">
+                                <div id="mark-q5" class="absolute right-3 top-3 hidden"></div>
+                            </div>
+                        </div>
+
+                        <button onclick="markProgress()" class="w-full bg-indigo-600 text-white py-4 rounded-2xl font-bold hover:bg-indigo-700 transition-all shadow-lg">
+                            Check Answers
+                        </button>
+                        <div id="overall-prog-feedback" class="hidden p-4 rounded-2xl text-center font-bold"></div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+
+        <footer class="text-center py-12 text-slate-400 text-xs font-bold uppercase tracking-[0.2em]">
+            Interactive Chemistry Module • aya-education.co.uk
+        </footer>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const seriesData = [
+            { name: "Potassium", symbol: "K", extraction: "Electrolysis", mnemonic: "Please", color: "bg-red-100 border-red-200" },
+            { name: "Sodium", symbol: "Na", extraction: "Electrolysis", mnemonic: "Send", color: "bg-red-100 border-red-200" },
+            { name: "Calcium", symbol: "Ca", extraction: "Electrolysis", mnemonic: "Charlie's", color: "bg-red-100 border-red-200" },
+            { name: "Magnesium", symbol: "Mg", extraction: "Electrolysis", mnemonic: "Moose", color: "bg-red-100 border-red-200" },
+            { name: "Aluminium", symbol: "Al", extraction: "Electrolysis", mnemonic: "And", color: "bg-red-100 border-red-200" },
+            { name: "Carbon", symbol: "C", extraction: "Reference", color: "bg-slate-200 border-slate-300" },
+            { name: "Zinc", symbol: "Zn", extraction: "Reduction w/ Carbon", mnemonic: "Zebra", color: "bg-amber-100 border-amber-200" },
+            { name: "Iron", symbol: "Fe", extraction: "Reduction w/ Carbon", mnemonic: "In", color: "bg-amber-100 border-amber-200" },
+            { name: "Lead", symbol: "Pb", extraction: "Reduction w/ Carbon", mnemonic: "Lead", color: "bg-amber-100 border-amber-200" },
+            { name: "Hydrogen", symbol: "H", extraction: "Reference", color: "bg-slate-200 border-slate-300" },
+            { name: "Copper", symbol: "Cu", extraction: "Reduction w/ Carbon", mnemonic: "Cage", color: "bg-amber-100 border-amber-200" },
+            { name: "Silver", symbol: "Ag", extraction: "Native State", mnemonic: "Securely", color: "bg-emerald-100 border-emerald-200" },
+            { name: "Gold", symbol: "Au", extraction: "Native State", mnemonic: "Guarded", color: "bg-emerald-100 border-emerald-200" },
+            { name: "Platinum", symbol: "Pt", extraction: "Native State", mnemonic: "Period", color: "bg-emerald-100 border-emerald-200" }
+        ];
+
+        const equations = [
+            { id: 0, name: 'Potassium', r1: 'K', r2: 'O₂', p: 'K₂O', target: [4, 1, 2] },
+            { id: 1, name: 'Calcium', r1: 'Ca', r2: 'O₂', p: 'CaO', target: [2, 1, 2] },
+            { id: 2, name: 'Aluminium', r1: 'Al', r2: 'O₂', p: 'Al₂O₃', target: [4, 3, 2] }
+        ];
+
+        // --- STATE ---
+        let currentOrder = ['Copper', 'Zinc', 'Aluminium'];
+
+        // --- RENDERERS ---
+        function renderSeries() {
+            const list = document.getElementById('series-list');
+            list.innerHTML = seriesData.map((item, idx) => `
+                <div class="flex items-center justify-between p-3 rounded-xl border transition-all ${item.color} shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-bold text-slate-500 w-4">${idx + 1}</span>
+                        <div><span class="font-bold text-sm">${item.name}</span><span class="ml-1 text-[10px] opacity-60 font-mono">(${item.symbol})</span></div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[9px] font-black uppercase tracking-tighter text-slate-500">${item.extraction}</div>
+                        ${item.mnemonic ? `<div class="text-[10px] italic font-serif text-indigo-600">"${item.mnemonic}"</div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderReorder() {
+            const container = document.getElementById('reorder-container');
+            container.innerHTML = currentOrder.map((m, i) => `
+                <div class="flex items-center justify-between bg-white/10 p-3 rounded-xl border border-white/10">
+                    <div class="flex items-center gap-3"><span class="text-indigo-400 font-bold">${i + 1}</span><span class="font-medium text-sm">${m}</span></div>
+                    <div class="flex gap-2">
+                        <button onclick="moveMetal(${i}, -1)" ${i === 0 ? 'disabled' : ''} class="p-1 hover:text-indigo-400 disabled:opacity-20"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="rotate-180"><path d="m6 9 6 6 6-6"/></svg></button>
+                        <button onclick="moveMetal(${i}, 1)" ${i === 2 ? 'disabled' : ''} class="p-1 hover:text-indigo-400 disabled:opacity-20"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+                    </div>
+                </div>
+            `).join('') + `<button onclick="checkConclusion()" class="w-full mt-2 bg-indigo-600 py-2 rounded-xl text-xs font-bold hover:bg-indigo-500 transition-colors">Check Conclusion</button>`;
+        }
+
+        function renderEquations() {
+            const list = document.getElementById('equation-list');
+            list.innerHTML = equations.map((eq, idx) => `
+                <div class="flex flex-col md:flex-row md:items-center justify-between p-4 bg-slate-50 border border-slate-100 rounded-2xl gap-4">
+                    <div class="flex flex-col sm:flex-row items-center gap-2">
+                        <span class="text-[10px] font-black text-slate-400 block sm:w-20 uppercase tracking-tighter">${eq.name}</span>
+                        <div class="flex items-center gap-1 font-mono text-sm font-bold text-slate-700">
+                            <input type="number" id="eq-${idx}-0" oninput="checkEquation(${idx})" class="w-10 p-1 text-center rounded border-2 border-slate-200 outline-none" placeholder="?">
+                            <span>${eq.r1} + </span>
+                            <input type="number" id="eq-${idx}-1" oninput="checkEquation(${idx})" class="w-10 p-1 text-center rounded border-2 border-slate-200 outline-none" placeholder="?">
+                            <span>${eq.r2} → </span>
+                            <input type="number" id="eq-${idx}-2" oninput="checkEquation(${idx})" class="w-10 p-1 text-center rounded border-2 border-slate-200 outline-none" placeholder="?">
+                            <span>${eq.p}</span>
+                        </div>
+                    </div>
+                    <div id="feedback-eq-${idx}" class="text-xs font-bold uppercase px-3 py-1 rounded-full bg-slate-200 text-slate-500">Incomplete</div>
+                </div>
+            `).join('');
+        }
+
+        // --- ACTIONS ---
+        function runTest(id, reacts) {
+            const btn = document.getElementById(`btn-${id}`);
+            const drop = document.getElementById(`drop-${id}`);
+            const fluid = document.getElementById(`fluid-${id}`);
+            btn.disabled = true; btn.innerText = 'Testing...';
+            drop.classList.remove('hidden'); drop.classList.add('metal-drop');
+            setTimeout(() => {
+                if (reacts) { fluid.classList.replace('bg-blue-100', 'bg-blue-500'); btn.innerText = 'Reacted ✓'; btn.classList.replace('bg-indigo-600', 'bg-emerald-600'); }
+                else { btn.innerText = 'No Reaction ✗'; btn.classList.replace('bg-indigo-600', 'bg-red-600'); }
+            }, 1000);
+        }
+
+        function resetLab() {
+            ['Al-Zn', 'Zn-Cu', 'Cu-Zn'].forEach(id => {
+                const btn = document.getElementById(`btn-${id}`); const drop = document.getElementById(`drop-${id}`); const fluid = document.getElementById(`fluid-${id}`);
+                btn.disabled = false; btn.innerText = 'Run Experiment'; btn.className = 'w-full py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700';
+                drop.classList.add('hidden'); drop.classList.remove('metal-drop'); fluid.className = 'test-tube-fluid absolute bottom-0 w-full h-1/2 bg-blue-100';
+            });
+        }
+
+        function moveMetal(index, direction) {
+            const m = currentOrder[index]; currentOrder.splice(index, 1); currentOrder.splice(index + direction, 0, m); renderReorder();
+        }
+
+        function checkConclusion() {
+            const feedback = document.getElementById('order-feedback');
+            if (currentOrder[0] === 'Aluminium' && currentOrder[2] === 'Copper') { feedback.innerText = 'Correct!'; feedback.className = 'text-center text-xs font-bold text-emerald-500 mt-2'; }
+            else { feedback.innerText = 'Try again!'; feedback.className = 'text-center text-xs font-bold text-red-500 mt-2'; }
+        }
+
+        function checkEquation(idx) {
+            const eq = equations[idx]; const i0 = document.getElementById(`eq-${idx}-0`); const i1 = document.getElementById(`eq-${idx}-1`); const i2 = document.getElementById(`eq-${idx}-2`); const feedback = document.getElementById(`feedback-eq-${idx}`);
+            const v = [parseInt(i0.value), parseInt(i1.value), parseInt(i2.value)];
+            const inputs = [i0, i1, i2];
+            v.forEach((val, i) => { if(val === eq.target[i]) inputs[i].classList.add('bg-emerald-50', 'border-emerald-500'); else inputs[i].classList.remove('bg-emerald-50', 'border-emerald-500'); });
+            if (v[0] === eq.target[0] && v[1] === eq.target[1] && v[2] === eq.target[2]) { feedback.innerText = 'Correct! ✓'; feedback.className = 'text-xs font-bold uppercase px-3 py-1 rounded-full bg-emerald-100 text-emerald-700'; }
+            else { feedback.innerText = 'Checking...'; feedback.className = 'text-xs font-bold uppercase px-3 py-1 rounded-full bg-orange-100 text-orange-700'; }
+        }
+
+        // --- PROGRESS CHECK MARKING (Updated) ---
+        function markProgress() {
+            let correct = 0;
+            const check = (id, keywords) => {
+                const input = document.getElementById(`prog-${id}`); const mark = document.getElementById(`mark-${id}`); const val = input.value.toLowerCase().trim();
+                let isOk = keywords.some(k => val.includes(k.toLowerCase()));
+                mark.classList.remove('hidden');
+                if (isOk) { mark.innerHTML = '✓'; mark.className = "absolute right-3 top-3 text-emerald-500 font-bold"; input.classList.add('border-emerald-500'); input.classList.remove('border-red-500'); correct++; }
+                else { mark.innerHTML = '✗'; mark.className = "absolute right-3 top-3 text-red-500 font-bold"; input.classList.add('border-red-500'); input.classList.remove('border-emerald-500'); }
+            };
+
+            check('q1', ['more reactive', 'above carbon']);
+            check('q2', ['unreactive', 'found native', 'pure state', 'not reactive', 'found natively']); // Updated keywords
+            check('q3', ['electrolysis']);
+            check('q4', ['cu,zn,al,mg', 'cu, zn, al, mg']);
+            check('q5', ['loss of oxygen', 'losing oxygen']);
+
+            const feedback = document.getElementById('overall-prog-feedback');
+            feedback.classList.remove('hidden');
+            feedback.innerText = `Score: ${correct}/5. ${correct === 5 ? 'Excellent Work!' : 'Review the sections above and try again.'}`;
+            feedback.className = `mt-6 p-4 rounded-2xl text-center font-bold ${correct === 5 ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700'}`;
+        }
+
+        window.onload = () => { renderSeries(); renderReorder(); renderEquations(); };
+    </script>
+</body>
+</html>
